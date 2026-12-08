@@ -1,15 +1,22 @@
-# PBL Keamanan Siber TEK1314  
+# PBL Keamanan Siber TEK1314
+
 ## Simulasi Purple Team pada Replika Backend IoT
 
-Repository ini berisi dokumentasi akhir Project-Based Learning mata kuliah **TEK1314 Keamanan Siber** Kelompok 13.
+Repository ini berisi dokumentasi akhir Project-Based Learning mata kuliah
+**TEK1314 Keamanan Siber** Kelompok 13.
 
-Proyek menerapkan pendekatan **Purple Team** pada replika backend sistem IoT monitoring suhu dan kelembapan. Lingkungan simulasi terdiri dari Attacker Node, Target Node, dan Monitoring Node yang digunakan untuk melakukan hardening, pengujian keamanan, monitoring, mitigasi, dan verifikasi ulang.
+Proyek menerapkan pendekatan **Purple Team** pada replika backend sistem IoT
+monitoring suhu dan kelembapan. Lingkungan simulasi terdiri dari Attacker Node,
+Target Node, dan Monitoring Node yang digunakan untuk melakukan hardening,
+pengujian keamanan, monitoring, mitigasi, dan verifikasi ulang.
 
-Seluruh pengujian dilakukan pada lingkungan laboratorium milik kelompok menggunakan data dummy. Tidak ada sistem produksi, data pribadi, atau perangkat pihak lain yang menjadi target pengujian.
+Seluruh pengujian dilakukan pada lingkungan laboratorium milik kelompok dengan
+data dummy. Tidak ada sistem produksi, data pribadi, atau perangkat pihak lain
+yang menjadi target pengujian.
 
 ---
 
-## Anggota Kelompok
+# Anggota Kelompok
 
 | Anggota | Peran | Tanggung Jawab |
 |---|---|---|
@@ -18,17 +25,19 @@ Seluruh pengujian dilakukan pada lingkungan laboratorium milik kelompok mengguna
 | Bintang Afdhal Ramadani | Blue Team | Hardening, monitoring, baseline traffic, dan analisis evidence |
 | Syahrial Iskandar | Red Team | Attack Plan, eksekusi pengujian, pencatatan hasil, dan evidence Red Team |
 
-Kontribusi aktual setiap anggota dicatat secara kronologis pada *A potentially unsafe link has been removed*.
+Kontribusi aktual setiap anggota dicatat secara kronologis pada
+./LOGBOOK.md.
 
 ---
 
 # 1. Ringkasan Proyek
 
-Sistem IoT yang direplikasi adalah sistem monitoring suhu dan kelembapan menggunakan sensor DHT11/DHT22.
+Sistem IoT yang direplikasi adalah sistem monitoring suhu dan kelembapan
+menggunakan sensor DHT11/DHT22.
 
 Alur sistem secara konseptual:
 
-```text
+~~~text
 DHT11/DHT22
       ↓
 IoT Device / Gateway
@@ -38,9 +47,10 @@ Backend IoT
 Database
       ↓
 Web Dashboard
-```
+~~~
 
-Pada lingkungan laboratorium, data sensor digantikan dengan data dummy yang merepresentasikan:
+Pada lingkungan laboratorium, data sensor digantikan dengan data dummy yang
+merepresentasikan:
 
 - Device ID
 - Nilai suhu
@@ -48,7 +58,15 @@ Pada lingkungan laboratorium, data sensor digantikan dengan data dummy yang mere
 - Timestamp
 - Status perangkat
 
-Backend replika dibangun pada Ubuntu Server menggunakan ThingsBoard, PostgreSQL, Nginx, dan Mosquitto MQTT Broker.
+Backend replika dibangun pada Ubuntu Server menggunakan:
+
+- ThingsBoard
+- PostgreSQL
+- Nginx
+- Mosquitto MQTT Broker
+- OpenSSH
+- UFW
+- Fail2Ban
 
 ---
 
@@ -76,14 +94,11 @@ Lingkungan simulasi terdiri dari tiga node utama:
 | Target Node | `SRV-IOT` / `ksserver` | Ubuntu Server | `192.168.13.5` | Menjalankan replika backend IoT |
 | Monitoring Node | `SOC-ONION` | Security Onion | Tailscale IP | Monitoring traffic dan alert |
 
-Diagram topologi tersedia pada:
-
-*A potentially unsafe link has been removed*
-
 Dokumen desain:
 
-- *A potentially unsafe link has been removed*
-- *A potentially unsafe link has been removed*
+- ./docs/design/topology.jpeg
+- ./docs/design/ip-plan.md
+- ./docs/design/architecture.md
 
 ---
 
@@ -99,7 +114,7 @@ Dokumen desain:
 | Remote Administration | OpenSSH | Administrasi server berbasis public key |
 | Host Firewall | UFW | Pembatasan koneksi masuk |
 | Brute-force Protection | Fail2Ban | Pembatasan percobaan autentikasi SSH |
-| Monitoring | Security Onion | Zeek metadata dan Suricata alert |
+| Monitoring | Security Onion | Metadata Zeek dan alert Suricata |
 | Private Network | Tailscale | Konektivitas privat antarnode |
 | Red Team Tools | Nmap, Hydra, curl, Gobuster, Nikto, Mosquitto client | Security testing |
 
@@ -120,12 +135,12 @@ Aktivitas utama:
 - Pembatasan akses PostgreSQL
 - Aktivasi HTTPS melalui Nginx
 - Perlindungan file konfigurasi ThingsBoard
-- Penyusunan baseline dan evidence before-after
+- Pengumpulan evidence before-after
 
 Dokumen terkait:
 
-- *A potentially unsafe link has been removed*
-- *A potentially unsafe link has been removed*
+- ./docs/hardening/hardening-plan.md
+- ./docs/monitoring/monitoring-plan.md
 
 ## Fase 2: Vulnerability Assessment
 
@@ -141,8 +156,8 @@ Aktivitas utama:
 
 Dokumen terkait:
 
-- *A potentially unsafe link has been removed*
-- *A potentially unsafe link has been removed*
+- ./docs/attack_plan.md
+- ./docs/purple-team-log.md
 
 ## Fase 3: Incident Response
 
@@ -161,8 +176,9 @@ Aktivitas utama:
 
 Artefak akhir:
 
-- *A potentially unsafe link has been removed*
-- *A potentially unsafe link has been removed*
+- ./docs/final/incident_report.pdf
+- ./docs/final/Video_Final
+- ./docs/presentation-final/slides.pdf
 
 ---
 
@@ -185,7 +201,7 @@ Artefak akhir:
 - Default incoming policy menggunakan `deny`.
 - Logging UFW diaktifkan.
 - Port service dibatasi berdasarkan kebutuhan.
-- Akses langsung menuju ThingsBoard pada port 8080 dibatasi.
+- Akses langsung menuju ThingsBoard pada port `8080/TCP` dibatasi.
 - Akses web diarahkan melalui Nginx pada port 80 dan 443.
 - PostgreSQL dibatasi agar hanya listen pada localhost.
 
@@ -200,9 +216,10 @@ Artefak akhir:
 - Security headers diterapkan melalui reverse proxy.
 - Informasi versi Nginx dibatasi menggunakan `server_tokens off`.
 
-Evidence hardening tersedia pada:
+Dokumentasi dan evidence:
 
-*A potentially unsafe link has been removed*
+- ./docs/hardening/hardening-plan.md
+- ./docs/hardening/assets/
 
 ---
 
@@ -234,7 +251,8 @@ Temuan utama:
 
 Hasil:
 
-- Hydra tidak dapat menjalankan brute force karena password authentication SSH tidak tersedia.
+- Hydra tidak dapat menjalankan brute force karena password authentication SSH
+  tidak tersedia.
 - Kredensial default ThingsBoard berhasil digunakan pada kondisi baseline.
 - Password default kemudian diganti.
 - Password lama tidak lagi diterima setelah mitigasi.
@@ -245,46 +263,56 @@ Hasil:
 
 Hasil:
 
-- Gobuster menghasilkan wildcard response sehingga hasil enumerasi tidak dianggap sebagai kerentanan terkonfirmasi.
+- Gobuster menghasilkan wildcard response sehingga hasil enumerasi tidak dianggap
+  sebagai kerentanan terkonfirmasi.
 - Percobaan koneksi MQTT menghasilkan `identifier rejected`.
-- Hasil MQTT masih memerlukan pengujian tambahan menggunakan client ID dan credential yang valid.
+- Hasil MQTT masih memerlukan pengujian menggunakan client ID dan credential
+  yang valid.
 - Akses aplikasi diarahkan melalui Nginx HTTPS.
 
-Detail lengkap tersedia pada:
+Detail teknis tersedia pada:
 
-*A potentially unsafe link has been removed*
+- ./docs/redteam/attack_plan.md
+- ./docs/purple-team-log.md
+- ./docs/redteam/evidence/
 
 ---
 
 # 8. Monitoring dan Detection
 
-Security Onion digunakan untuk mencari traffic dari Attacker Node menuju Target Node.
+Security Onion digunakan untuk mencari traffic dari Attacker Node menuju
+Target Node.
 
-Monitoring berhasil menemukan traffic:
+Monitoring menemukan traffic berikut:
 
-```text
+~~~text
 Source IP      : 192.168.13.1
 Destination IP : 192.168.13.5
 Destination    : 8080/TCP
-```
+~~~
 
 Event ditemukan pada:
 
 - `zeek.conn`
 - `suricata.alert`
 
-Beberapa signature Suricata yang muncul:
+Signature Suricata yang muncul antara lain:
 
 - `ET EXPLOIT VMware Spring Cloud Directory Traversal (CVE-2020-5410)`
 - `ET HUNTING curl User-Agent to Dotted Quad`
 
-Kemunculan signature hanya menunjukkan bahwa pola traffic cocok dengan rule Suricata. Alert tidak otomatis membuktikan bahwa eksploitasi berhasil atau Target Node rentan terhadap CVE tersebut.
+Kemunculan signature hanya menunjukkan bahwa pola traffic cocok dengan rule
+Suricata. Alert tidak otomatis membuktikan bahwa eksploitasi berhasil atau
+Target Node rentan terhadap CVE tersebut.
 
-Query monitoring untuk SSH port 2222 belum menemukan event. Oleh karena itu, monitoring SSH dicatat sebagai **Not Detected**, bukan sebagai keberhasilan deteksi.
+Query monitoring untuk SSH port 2222 belum menemukan event. Oleh karena itu,
+monitoring SSH dicatat sebagai **Not Detected**, bukan sebagai keberhasilan
+deteksi.
 
-Evidence monitoring tersedia pada:
+Dokumentasi dan evidence:
 
-*A potentially unsafe link has been removed*
+- ./docs/monitoring/monitoring-plan.md
+- ./docs/monitoring/assets/
 
 ---
 
@@ -305,7 +333,7 @@ Mitigasi:
 
 - Mengganti password default.
 - Tidak menyimpan credential baru dalam repository.
-- Melakukan verifikasi bahwa password lama tidak lagi diterima.
+- Memverifikasi bahwa password lama tidak lagi diterima.
 
 ## 9.2 Eksposur Langsung Port 8080
 
@@ -325,7 +353,8 @@ Mitigasi:
 
 ## 9.3 Monitoring Tidak Merata
 
-Traffic port 8080 berhasil ditemukan di Security Onion, sedangkan traffic SSH port 2222 belum ditemukan.
+Traffic port 8080 berhasil ditemukan di Security Onion, sedangkan traffic SSH
+port 2222 belum ditemukan.
 
 Implikasi:
 
@@ -335,7 +364,9 @@ Implikasi:
 
 ## 9.4 MQTT Belum Terverifikasi Sepenuhnya
 
-Respons `identifier rejected` membuktikan bahwa client identifier ditolak, tetapi belum membuktikan bahwa anonymous access, credential, access token, dan ACL topic bekerja secara lengkap.
+Respons `identifier rejected` membuktikan bahwa client identifier ditolak,
+tetapi belum membuktikan bahwa anonymous access, credential, access token, dan
+ACL topic bekerja secara lengkap.
 
 ---
 
@@ -343,7 +374,7 @@ Respons `identifier rejected` membuktikan bahwa client identifier ditolak, tetap
 
 Siklus yang digunakan:
 
-```text
+~~~text
 Attack
   ↓
 Detection
@@ -353,27 +384,32 @@ Analysis
 Mitigation
   ↓
 Retest
-```
+~~~
 
-Contoh penerapan:
+Contoh pertama:
 
-```text
+~~~text
 Port 8080 ditemukan terbuka
 → Traffic terlihat di Security Onion
-→ Exposure langsung dianalisis
+→ Eksposur langsung dianalisis
 → Rule UFW diperketat
 → Nmap dijalankan kembali
 → Port 8080 menjadi filtered
-```
+~~~
 
-```text
+Contoh kedua:
+
+~~~text
 Credential default ThingsBoard berhasil digunakan
-→ Traffic autentikasi terlihat menuju port 8080
+→ Traffic menuju port 8080 terlihat
 → Konfigurasi default dianalisis
 → Password administrator diganti
 → Password lama diuji kembali
 → Password lama ditolak
-```
+~~~
+
+Detail siklus tersedia pada
+./docs/purple-team-log.md.
 
 ---
 
@@ -381,7 +417,8 @@ Credential default ThingsBoard berhasil digunakan
 
 Insiden utama yang didokumentasikan adalah:
 
-> **Risiko akses administratif tidak sah akibat kredensial default ThingsBoard dan eksposur langsung service pada port 8080.**
+> **Risiko akses administratif tidak sah akibat kredensial default ThingsBoard
+> dan eksposur langsung service pada port 8080.**
 
 Incident Report mencakup:
 
@@ -398,25 +435,25 @@ Incident Report mencakup:
 - Lessons Learned
 - Recommendations
 
-Incident Report final:
+Dokumen final:
 
-*A potentially unsafe link has been removed*
+- ./docs/final/incident_report.pdf
 
 ---
 
 # 12. Artefak Final
 
-| Artefak | Lokasi |
+| Artefak | Tautan |
 |---|---|
-| Incident Report | *A potentially unsafe link has been removed* |
-| Video Demo | **Tambahkan tautan video di bagian ini** |
-| Final Presentation | *A potentially unsafe link has been removed* |
-| Purple Team Log | *A potentially unsafe link has been removed* |
-| Hardening Plan | *A potentially unsafe link has been removed* |
-| Monitoring Plan | *A potentially unsafe link has been removed* |
-| Attack Plan | *A potentially unsafe link has been removed* |
-| Topologi | *A potentially unsafe link has been removed* |
-| Project Logbook | *A potentially unsafe link has been removed* |
+| Incident Report | ./docs/final/incident_report.pdf |
+| Video Demo | ./docs/final/video_demo.mp4 |
+| Slide Presentasi Final | ./docs/presentation-final/slides.pdf |
+| Purple Team Log | ./docs/purple-team-log.md |
+| Hardening Plan | ./docs/hardening/hardening-plan.md |
+| Monitoring Plan | ./docs/monitoring/monitoring-plan.md |
+| Attack Plan | ./docs/redteam/attack_plan.md |
+| Topologi Jaringan | ./docs/design/topology.jpeg |
+| Project Logbook | ./LOGBOOK.md |
 
 ---
 
@@ -433,21 +470,18 @@ Video demonstrasi mencakup:
 7. Pengujian ulang.
 8. Kesimpulan.
 
-Tautan video:
+Video disimpan langsung di repository:
 
-```text
-Tambahkan tautan OneDrive, Google Drive, atau YouTube Unlisted di sini.
-```
+- ./docs/final/Video_Final
 
-Jika file video berukuran kecil dan disimpan dalam repository:
-
-*A potentially unsafe link has been removed*
+> Jika ukuran video melebihi batas repository, file perlu dikompresi sebelum
+> diunggah tanpa mengubah path dokumentasi final yang telah ditentukan.
 
 ---
 
 # 14. Struktur Repository
 
-```text
+~~~text
 .
 ├── README.md
 ├── LOGBOOK.md
@@ -475,14 +509,16 @@ Jika file video berukuran kecil dan disimpan dalam repository:
     ├── purple-team-log.md
     │
     ├── final/
+    │   ├── incident_report.md
     │   ├── incident_report.pdf
     │   └── video_demo.mp4
     │
     └── presentation-final/
         └── slides.pdf
-```
+~~~
 
-Folder lama tetap dipertahankan agar riwayat proyek sejak Fase 1 dapat ditelusuri.
+Folder lama dipertahankan agar riwayat proyek sejak Fase 1 tetap dapat
+ditelusuri.
 
 ---
 
@@ -504,9 +540,11 @@ Folder lama tetap dipertahankan agar riwayat proyek sejak Fase 1 dapat ditelusur
 | Security Onion Monitoring Port 8080 | Detected |
 | Security Onion Monitoring SSH | Not Detected |
 | Purple Team Log | Completed |
-| Incident Report | In Progress |
-| Video Demo | In Progress |
-| Final Presentation | In Progress |
+| Incident Report | Completed |
+| Video Demo | Pending Upload |
+| Final Presentation | Pending Upload |
+
+Perbarui status `Pending Upload` setelah file final tersedia di repository.
 
 ---
 
@@ -516,7 +554,8 @@ Folder lama tetap dipertahankan agar riwayat proyek sejak Fase 1 dapat ditelusur
 - SSH port 2222 belum berhasil ditemukan pada Security Onion Hunt.
 - Pengujian autentikasi MQTT belum sepenuhnya terverifikasi.
 - Beberapa evidence masih membutuhkan korelasi timestamp.
-- Hasil Suricata tidak digunakan sebagai bukti eksploitasi berhasil tanpa validasi tambahan.
+- Hasil Suricata tidak digunakan sebagai bukti eksploitasi berhasil tanpa
+  validasi tambahan.
 - Seluruh hasil hanya berlaku untuk lingkungan simulasi kelompok.
 
 ---
@@ -524,22 +563,32 @@ Folder lama tetap dipertahankan agar riwayat proyek sejak Fase 1 dapat ditelusur
 # 17. Lessons Learned
 
 1. Credential default harus diganti segera setelah instalasi.
-2. Service internal tidak boleh terekspos langsung jika sudah menggunakan reverse proxy.
+2. Service internal tidak boleh terekspos langsung jika sudah menggunakan
+   reverse proxy.
 3. Firewall dan SSH hardening tidak menggantikan application security.
 4. Alert IDS harus divalidasi sebelum dinyatakan sebagai insiden.
 5. Monitoring harus diuji per service dan protokol.
 6. Perbedaan antara `Implemented` dan `Verified` harus didokumentasikan.
 7. Evidence before-after diperlukan untuk membuktikan perubahan.
-8. Purple Team Loop membantu menghubungkan hasil pengujian dengan perbaikan yang terukur.
+8. Purple Team Loop membantu menghubungkan hasil pengujian dengan perbaikan
+   yang terukur.
 
 ---
 
 # 18. Kesimpulan
 
-Proyek berhasil membangun lingkungan simulasi Purple Team untuk replika backend IoT berbasis ThingsBoard.
+Proyek berhasil membangun lingkungan simulasi Purple Team untuk replika backend
+IoT berbasis ThingsBoard.
 
-Hardening SSH, Fail2Ban, UFW, PostgreSQL, HTTPS, dan file konfigurasi berhasil mengurangi attack surface Target Node. Pengujian Red Team menemukan dua temuan utama, yaitu eksposur langsung port 8080 dan penggunaan kredensial default ThingsBoard.
+Hardening SSH, Fail2Ban, UFW, PostgreSQL, HTTPS, dan file konfigurasi berhasil
+mengurangi attack surface Target Node. Pengujian Red Team menemukan dua temuan
+utama, yaitu eksposur langsung port 8080 dan penggunaan kredensial default
+ThingsBoard.
 
-Mitigasi dilakukan dengan membatasi port backend, mengarahkan akses melalui Nginx HTTPS, dan mengganti password default. Pengujian ulang menunjukkan peningkatan keamanan tanpa menghilangkan fungsi utama backend IoT.
+Mitigasi dilakukan dengan membatasi port backend, mengarahkan akses melalui
+Nginx HTTPS, dan mengganti password default. Pengujian ulang menunjukkan
+peningkatan keamanan tanpa menghilangkan fungsi utama backend IoT.
 
-Security Onion berhasil memberikan visibility terhadap traffic port 8080 melalui Zeek dan Suricata. Namun, monitoring SSH dan verifikasi autentikasi MQTT masih menjadi pekerjaan lanjutan.
+Security Onion berhasil memberikan visibility terhadap traffic port 8080
+melalui Zeek dan Suricata. Namun, monitoring SSH dan verifikasi autentikasi
+MQTT masih menjadi pekerjaan lanjutan.
