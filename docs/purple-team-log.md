@@ -109,9 +109,9 @@ dan:
 
 Bukti monitoring:
 
-`![Suricata Alert Port 8080](./monitoring/assets/MON-02-suricata-alert-port-8080.jpeg)`
+![Suricata Alert Port 8080](./monitoring/assets/MON-02-suricata-alert-port-8080.jpeg)
 
-`![Zeek dan Suricata Port 8080](./monitoring/assets/MON-04-port-8080-zeek-suricata.jpeg)`
+![Zeek dan Suricata Port 8080](./monitoring/assets/MON-04-port-8080-zeek-suricata.jpeg)
 
 **Status deteksi:** Detected
 
@@ -217,7 +217,7 @@ Hasil query:
 
 Bukti:
 
-`![SSH Port 2222 No Events](./monitoring/assets/MON-03-ssh-port-2222-no-events.jpeg)`
+![SSH Port 2222 No Events](./monitoring/assets/MON-03-ssh-port-2222-no-events.jpeg)
 
 **Status deteksi:** Not Detected
 
@@ -320,7 +320,7 @@ Event terlihat pada dataset:
 
 Bukti:
 
-`![Zeek dan Suricata Port 8080](./monitoring/assets/MON-04-port-8080-zeek-suricata.jpeg)`
+![Zeek dan Suricata Port 8080](./monitoring/assets/MON-04-port-8080-zeek-suricata.jpeg)
 
 **Status deteksi:** Detected
 
