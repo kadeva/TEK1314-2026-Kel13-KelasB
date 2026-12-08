@@ -284,8 +284,192 @@ Status yang digunakan dalam dokumen ini:
 
 ## 9. Bukti Hardening
 
-Bukti disimpan pada:
+Seluruh bukti implementasi disimpan pada folder [`assets`](./assets/).
 
-```
-docs/hardening/assets/
-```
+---
+
+### H-02 dan H-04A: SSH Hardening
+
+Kontrol ini mencakup penonaktifan direct root login serta pembatasan
+percobaan dan koneksi SSH yang belum terautentikasi.
+
+#### Kondisi Sebelum
+
+![SSH hardening sebelum diterapkan](./assets/H-02-H-04A-ssh-before.jpeg)
+
+Konfigurasi sebelum hardening:
+
+- `PermitRootLogin without-password`
+- `MaxAuthTries 6`
+- `MaxStartups 10:30:100`
+- `PasswordAuthentication no`
+- `PubkeyAuthentication yes`
+- SSH menggunakan port `22`
+
+#### Kondisi Setelah
+
+![SSH hardening setelah diterapkan](./assets/H-02-H-04A-ssh-after.jpeg)
+
+Konfigurasi setelah hardening:
+
+- `PermitRootLogin no`
+- `MaxAuthTries 3`
+- `MaxStartups 5:30:20`
+- `PasswordAuthentication no`
+- `PubkeyAuthentication yes`
+- SSH menggunakan port `2222`
+
+**Status:** Implemented
+
+---
+
+### H-04B: Fail2Ban untuk SSH
+
+Fail2Ban digunakan untuk membatasi percobaan autentikasi SSH berulang
+dari alamat sumber yang sama.
+
+#### Kondisi Sebelum
+
+![Fail2Ban sebelum diterapkan](./assets/H-04B-fail2ban-before.jpeg.jpeg)
+
+Kondisi sebelum hardening:
+
+- Service `fail2ban` berstatus `inactive (dead)`.
+- Service belum diaktifkan saat boot.
+- Jail `sshd` belum dapat diakses.
+
+#### Kondisi Setelah
+
+![Fail2Ban setelah diterapkan](./assets/H-04B-fail2ban-after.jpeg.jpeg)
+
+Kondisi setelah hardening:
+
+- Service `fail2ban` berstatus `active (running)`.
+- Service telah diaktifkan saat boot.
+- Jail `sshd` aktif.
+- `maxretry` dikonfigurasi menjadi `5`.
+- `bantime` dikonfigurasi menjadi `3600` detik.
+
+**Status:** Implemented
+
+**Verifikasi lanjutan:** Pemblokiran aktual akan diuji secara terkontrol
+dari Attacker Node pada Fase 2.
+
+---
+
+### H-05: UFW Host Firewall
+
+UFW digunakan untuk menerapkan kebijakan default deny terhadap koneksi
+masuk dan hanya membuka service yang diperlukan.
+
+#### Kondisi Sebelum
+
+![UFW sebelum diterapkan](./assets/H-05-ufw-before.jpeg)
+
+Kondisi awal menunjukkan UFW masih berstatus `inactive`.
+
+#### Kondisi Setelah
+
+![UFW setelah diterapkan](./assets/H-05-ufw-after.jpeg)
+
+Kondisi setelah hardening:
+
+- UFW berstatus `active`.
+- Kebijakan default `deny incoming`.
+- Kebijakan `allow outgoing`.
+- Kebijakan `deny routed`.
+- Logging aktif.
+- Port yang diizinkan meliputi:
+  - `2222/TCP` untuk SSH
+  - `8080/TCP` untuk ThingsBoard
+  - `80/TCP` untuk HTTP
+  - `443/TCP` untuk HTTPS
+
+**Status:** Implemented
+
+**Catatan:** Rule yang masih menerima koneksi dari `Anywhere` perlu
+dievaluasi kembali berdasarkan kebutuhan akses dan jaringan Tailscale.
+
+---
+
+### H-09: Pembatasan Akses PostgreSQL
+
+PostgreSQL dibatasi agar tidak dapat diakses langsung dari luar Target Node.
+
+#### Kondisi Sebelum
+
+![Rule PostgreSQL sebelum pembatasan](./assets/H-09-postgres-firewall-rule-before.jpeg)
+
+Kondisi awal menunjukkan terdapat rule UFW yang mengizinkan koneksi
+menuju `5432/TCP` dari `Anywhere`, termasuk melalui IPv6.
+
+#### Konfigurasi Setelah Pembatasan
+
+![PostgreSQL hanya listen pada localhost](./assets/H-09-postgres-localhost.jpeg.jpeg)
+
+Konfigurasi PostgreSQL setelah hardening menggunakan:
+
+- `listen_addresses = localhost`
+
+#### Verifikasi dari Jaringan
+
+![Verifikasi pembatasan akses PostgreSQL](./assets/H-09-postgresql-restriction.jpeg)
+
+Hasil verifikasi menunjukkan:
+
+- PostgreSQL hanya mendengarkan pada `127.0.0.1:5432`.
+- Pengujian TCP dari perangkat lain menuju port `5432` gagal.
+- Database tetap tersedia secara lokal bagi aplikasi yang membutuhkan.
+
+**Status:** Implemented
+
+---
+
+### H-11: HTTPS untuk ThingsBoard
+
+Nginx digunakan sebagai reverse proxy untuk mengarahkan akses ke ThingsBoard
+melalui HTTPS.
+
+![ThingsBoard dapat diakses melalui HTTPS](./assets/H-11-thingsboard-https.jpeg.jpeg)
+
+Konfigurasi dan hasil pengujian menunjukkan:
+
+- Nginx mendengarkan pada port `443` dengan SSL/TLS.
+- Request HTTP diarahkan menuju HTTPS.
+- ThingsBoard dapat diakses melalui endpoint HTTPS.
+- Sertifikat dan private key dikonfigurasi pada Nginx.
+
+**Status:** Implemented
+
+**Catatan:** Sertifikat yang digunakan pada lingkungan lab dapat menghasilkan
+peringatan browser apabila belum diterbitkan oleh Certificate Authority yang
+dipercaya.
+
+---
+
+### H-12: Perlindungan Konfigurasi ThingsBoard
+
+Credential database disimpan pada file konfigurasi ThingsBoard dengan akses
+file yang dibatasi.
+
+#### Keberadaan Konfigurasi
+
+![Konfigurasi datasource ThingsBoard](./assets/H-12-thingsboard-config.jpeg)
+
+Pemeriksaan menunjukkan variabel konfigurasi datasource tersedia pada file:
+
+`/etc/thingsboard/conf/thingsboard.conf`
+
+Nilai credential tidak ditampilkan dalam dokumentasi.
+
+#### Pembatasan Hak Akses
+
+![Pembatasan akses file konfigurasi ThingsBoard](./assets/H-12-thingsboard-config-permission.jpeg.jpeg)
+
+Pengujian menggunakan user tanpa izin menunjukkan file konfigurasi tidak dapat
+dibaca dan menghasilkan pesan `Permission denied`.
+
+**Status:** Implemented
+
+**Catatan keamanan:** Screenshot dan repository tidak boleh menampilkan nilai
+password, token, private key, atau credential database.
